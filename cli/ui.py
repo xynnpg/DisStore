@@ -13,6 +13,7 @@ if os.name == "nt":
     import msvcrt
 else:
     import fcntl
+    import select
     import termios
     import tty
 
@@ -298,34 +299,32 @@ def _read_key() -> str:
             return arrows.get(key_code, "esc")
         return ch
 
-    ch = sys.stdin.read(1)
-    if not ch:
+    # Use os.read() exclusively (unbuffered) so that the escape sequence bytes
+    # are never split between Python's stdio buffer and the raw fd. Mixing
+    # sys.stdin.read() (buffered) with os.read() was the root cause: Python
+    # could buffer the full \x1b[A sequence on the first read, leaving nothing
+    # for the subsequent os.read() call, which then caused [A or [B to leak
+    # into the menu input buffer as printable characters.
+    fd = sys.stdin.fileno()
+    try:
+        ch_raw = os.read(fd, 1)
+    except OSError:
         return "enter"
+    if not ch_raw:
+        return "enter"
+    ch = ch_raw.decode("utf-8", errors="replace")
 
     if ch == "\x1b":
-        fd = sys.stdin.fileno()
-        flags_orig = fcntl.fcntl(fd, fcntl.F_GETFL)
-        fcntl.fcntl(fd, fcntl.F_SETFL, flags_orig | os.O_NONBLOCK)
-
-        try:
-            next_bytes = b""
-            for _ in range(4):
-                try:
-                    byte = os.read(fd, 1)
-                    if byte:
-                        next_bytes += byte
-                    else:
-                        break
-                except (OSError, BlockingIOError):
-                    break
-        finally:
-            fcntl.fcntl(fd, fcntl.F_SETFL, flags_orig)
-
-        if next_bytes.startswith(b"[") and len(next_bytes) > 1:
-            key_code = chr(next_bytes[1])
-            arrows = {"A": "up", "B": "down", "C": "right", "D": "left"}
-            if key_code in arrows:
-                return arrows[key_code]
+        # Wait up to 50 ms for the rest of the escape sequence.
+        # A bare Esc keypress produces no follow-up bytes and times out cleanly.
+        ready, _, _ = select.select([fd], [], [], 0.05)
+        if ready:
+            next_bytes = os.read(fd, 6)
+            if next_bytes.startswith(b"[") and len(next_bytes) > 1:
+                key_code = chr(next_bytes[1])
+                arrows = {"A": "up", "B": "down", "C": "right", "D": "left"}
+                if key_code in arrows:
+                    return arrows[key_code]
         return "esc"
 
     if ch in {"\r", "\n"}:
