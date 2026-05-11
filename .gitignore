@@ -1,0 +1,55 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test and tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+.pytest_debug.log
+.tox/
+.nox/
+tests/
+
+# Packaging and build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Local app runtime data
+.temp/
+.state/
+downloaded/
+.env
+.env.*
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# AI / agent tooling
+.agents/
+.github/prompts/
+CLI-Anything/
+.playwright-mcp/
+
+
+#other
+.github/copilot-instructions.md
+.impeccable.md
+CLI_QUICK_REFERENCE.txt
+marketplace.json

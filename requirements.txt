@@ -1,0 +1,5 @@
+cryptography>=44.0.0
+python-dotenv>=1.0.0
+requests>=2.32.0
+PySide6>=6.8.0
+rich>=13.7.0

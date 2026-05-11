@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "disstore"
+version = "0.1.0"
+description = "DisStore - Discord file storage tool by xynnpg"
+requires-python = ">=3.10"
+dependencies = ["rich>=13.7.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
