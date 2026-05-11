@@ -36,7 +36,7 @@ We are committed to providing a welcoming environment. Please:
 ```bash
 # Fork the repository on GitHub
 # Then clone your fork
-git clone https://github.com/YOUR_USERNAME/DisStore.git
+git clone https://github.com/xynnpg/DisStore.git
 cd DisStore
 
 # Add upstream remote for syncing

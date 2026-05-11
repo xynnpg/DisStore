@@ -36,7 +36,7 @@
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/DisStore.git
+git clone https://github.com/xynnpg/DisStore.git
 cd DisStore
 ```
 
